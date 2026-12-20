@@ -6,9 +6,10 @@
 // email_audience is 'owners', only to those whose roster row says they own
 // their unit (see migration 00028).
 //
-// The email carries the whole post, not a teaser: the full body, the cover,
-// images, and links to any attached files, so nobody has to sign in to the
-// site to read a notice.
+// The email carries the whole post, not a teaser: the full body, the cover
+// and images, so nobody has to sign in to the site to read a notice. Attached
+// files are listed by name and link to the post, where downloading them
+// still requires a signed-in, approved resident.
 //
 // Required Supabase secrets (set with `supabase secrets set ...`):
 //   RESEND_API_KEY              — your Resend API key
@@ -57,15 +58,18 @@ interface Post {
 interface Media {
   inline: Map<string, string>;                                    // pasted image (data: URI) → hosted URL
   images: { name: string; url: string }[];                        // image attachments, shown in the email
-  files:  { name: string; url: string | null; meta: string }[];   // other attachments, listed as links
+  files:  { name: string; meta: string }[];                       // other attachments, listed by name
 }
 
 const ATTACH_BUCKET = 'post-attachments';
-// The bucket is private, so the email links to signed URLs. The site signs
-// for an hour because the reader is right there; an email gets opened days
-// or months later, so these last a year.
-const MEDIA_URL_TTL = 60 * 60 * 24 * 365;
-// Above this an attached image is listed as a download instead of being
+// A mail client can't sign in, so an image only shows in the email if its
+// URL works on its own: images get a signed URL. The site signs for an hour
+// because the reader is right there; an email is opened days or months
+// later, so these last a year. Only images are signed. Documents never get
+// a standalone link — the email points to the post, and the site hands out
+// its usual one-hour link after checking the reader's session.
+const IMAGE_URL_TTL = 60 * 60 * 24 * 365;
+// Above this an attached image is listed with the files instead of being
 // loaded by every mail client that opens the email.
 const MAX_SHOWN_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_PASTED_IMAGES = 20;
@@ -81,9 +85,10 @@ function fileMeta(name: string, bytes: number | null): string {
   return `${ext} · ${size}`;
 }
 
-// Collects the post's images and files as URLs a mail client can load.
-// Every step is best-effort: anything that can't be hosted or signed is left
-// out (or falls back to a link to the post) and the email still goes out.
+// Collects the post's images as URLs a mail client can load, and the names
+// of its other attachments. Every step is best-effort: an image that can't
+// be hosted or signed is left out (or listed with the files) and the email
+// still goes out.
 async function prepareMedia(admin: SupabaseClient, post: Post): Promise<Media> {
   const media: Media = { inline: new Map(), images: [], files: [] };
   const bucket = admin.storage.from(ATTACH_BUCKET);
@@ -99,7 +104,7 @@ async function prepareMedia(admin: SupabaseClient, post: Post): Promise<Media> {
       const path = `news/inline/${post.id}/${hash}.${img.mime === 'image/png' ? 'png' : 'jpg'}`;
       const { error } = await bucket.upload(path, bytes, { contentType: img.mime, upsert: true });
       if (error) continue;
-      const { data } = await bucket.createSignedUrl(path, MEDIA_URL_TTL);
+      const { data } = await bucket.createSignedUrl(path, IMAGE_URL_TTL);
       if (data?.signedUrl) media.inline.set(img.src, data.signedUrl);
     } catch (e) {
       console.error('pasted image skipped', (e as Error)?.message || e);
@@ -117,13 +122,11 @@ async function prepareMedia(admin: SupabaseClient, post: Post): Promise<Media> {
     for (const a of atts || []) {
       const show = (a.mime_type === 'image/jpeg' || a.mime_type === 'image/png')
         && (a.size_bytes ?? 0) <= MAX_SHOWN_IMAGE_BYTES;
-      // Files get their original name back on download; images are served
-      // inline so the mail client renders them.
-      const { data } = await bucket.createSignedUrl(
-        a.storage_path, MEDIA_URL_TTL, show ? undefined : { download: a.file_name });
-      const url = data?.signedUrl || null;
-      if (show && url) media.images.push({ name: a.file_name, url });
-      else media.files.push({ name: a.file_name, url, meta: fileMeta(a.file_name, a.size_bytes) });
+      const url = show
+        ? (await bucket.createSignedUrl(a.storage_path, IMAGE_URL_TTL)).data?.signedUrl
+        : null;
+      if (url) media.images.push({ name: a.file_name, url });
+      else media.files.push({ name: a.file_name, meta: fileMeta(a.file_name, a.size_bytes) });
     }
   } catch (e) {
     console.error('attachments skipped', (e as Error)?.message || e);
@@ -152,20 +155,24 @@ function buildEmail(post: Post, audience: Audience, media: Media) {
   }
   html.push(body.html);
   for (const img of media.images) html.push(imageBlock(img.url, img.name, true));
+  // Files are named here but downloaded from the post, behind sign-in.
   if (media.files.length) {
-    html.push(`<p class="sp-ink" style="margin:24px 0 8px;color:#000000;font-weight:600;">${media.files.length === 1 ? 'Attachment' : 'Attachments'}</p>`);
+    const heading = media.files.length === 1 ? 'Attachment' : 'Attachments';
+    html.push(`<p style="margin:24px 0 8px;"><strong class="sp-ink" style="color:#000000;font-weight:600;">${heading}</strong> <span ${MUTED_ATTRS}>&middot; sign in to download</span></p>`);
     media.files.forEach((f, i) => {
       const gap = i === media.files.length - 1 ? 16 : 8;
-      html.push(`<p style="margin:0 0 ${gap}px;"><a href="${escapeHtml(f.url || url)}" ${LINK_ATTRS}>${escapeHtml(f.name)}</a> <span ${MUTED_ATTRS}>&middot; ${escapeHtml(f.meta)}</span></p>`);
+      html.push(`<p style="margin:0 0 ${gap}px;"><a href="${escapeHtml(url)}" ${LINK_ATTRS}>${escapeHtml(f.name)}</a> <span ${MUTED_ATTRS}>&middot; ${escapeHtml(f.meta)}</span></p>`);
     });
   }
 
+  // The plain-text part carries no signed links at all: every attachment,
+  // images included, is named and found on the post.
   const attached = [...media.images, ...media.files];
   const text = [
     post.title,
     '',
     body.text,
-    ...(attached.length ? ['', 'Attachments:', ...attached.map((f) => `- ${f.name}: ${f.url || url}`)] : []),
+    ...(attached.length ? ['', 'Attachments (sign in on the post to download):', ...attached.map((f) => `- ${f.name}`)] : []),
     '',
     `View on Sunset Penthouse: ${url}`,
   ].join('\n');
