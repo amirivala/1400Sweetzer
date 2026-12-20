@@ -8,7 +8,7 @@
 // (same check as send_news_email).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-import { renderEmail, escapeHtml } from '../_shared/email_layout.ts';
+import { renderEmail, escapeHtml, p } from '../_shared/email_layout.ts';
 
 const RESEND_API_KEY    = Deno.env.get('RESEND_API_KEY')!;
 const SUPABASE_URL      = Deno.env.get('SUPABASE_URL')!;
@@ -84,15 +84,12 @@ Deno.serve(async (req) => {
   const subject = `You're in — welcome to Sunset Penthouse`;
 
   const greeting = fullName ? `Welcome, ${escapeHtml(fullName)}.` : 'You\u2019re in.';
-  const bodyHtml = `
-    <p style="margin:0 0 18px;">${greeting}</p>
-    <p style="margin:0 0 18px;">Sunset Penthouse is the private resident portal for 1400 N Sweetzer. A board member just approved your account.</p>
-    <p style="margin:0 0 0;">Inside you'll find building news, the events calendar, the resident directory, and a list of trusted providers.</p>
-  `;
+  const bodyHtml =
+    p(greeting) +
+    p('Sunset Penthouse is the private resident portal for 1400 N Sweetzer. A board member just approved your account.') +
+    p('Inside you&#39;ll find building news, the events calendar, the resident directory, and a list of trusted providers.');
 
   const textBody = [
-    'SUNSET PENTHOUSE  ·  WELCOME',
-    '',
     fullName ? `Welcome, ${fullName}.` : "You're in.",
     '',
     'Sunset Penthouse is the private resident portal for 1400 N Sweetzer. A board member just approved your account.',
@@ -100,16 +97,13 @@ Deno.serve(async (req) => {
     "Inside you'll find building news, the events calendar, the resident directory, and a list of trusted providers.",
     '',
     `Sign in: ${signinUrl}`,
-    '',
-    '—',
-    '1400 N Sweetzer Ave · West Hollywood, CA',
   ].join('\n');
 
   const { html, text } = renderEmail({
-    kicker: 'Welcome',
+    siteUrl: SITE_URL,
     title: "You're in.",
     bodyHtml,
-    cta: { href: signinUrl, label: 'Sign in →' },
+    cta: { href: signinUrl, label: 'Sign in' },
     previewText: 'A board member just approved your account.',
     textBody,
   });

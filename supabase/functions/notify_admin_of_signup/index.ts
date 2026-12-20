@@ -16,7 +16,7 @@
 //   ADMIN_NOTIFY_EMAIL           optional extra recipient (shared inbox)
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-import { renderEmail, escapeHtml } from '../_shared/email_layout.ts';
+import { renderEmail, escapeHtml, p, MUTED_ATTRS } from '../_shared/email_layout.ts';
 
 const RESEND_API_KEY   = Deno.env.get('RESEND_API_KEY')!;
 const SUPABASE_URL     = Deno.env.get('SUPABASE_URL')!;
@@ -121,17 +121,16 @@ Deno.serve(async (req) => {
   const reviewUrl = `${SITE_URL}/admin/residents.html`;
   const subject = `New resident request — ${fullName}${unit ? `, Unit ${unit}` : ''}`;
 
-  const bodyHtml = `
-    <p style="margin:0 0 18px;">A new resident just requested access.</p>
-    <p style="margin:0 0 6px;"><strong>${escapeHtml(fullName)}</strong>${unit ? ` — Unit ${escapeHtml(unit)}` : ''}</p>
-    <p style="margin:0 0 6px;">${escapeHtml(applicantEmail)}${phone ? ` &middot; ${escapeHtml(phone)}` : ''}</p>
-    <p style="margin:0 0 0;color:#80715f;font-size:13px;">Requested ${escapeHtml(when)}</p>
-  `;
-
-  const reasonHtml = `You're receiving this because you're a board member at 1400 N Sweetzer Ave.`;
+  const bodyHtml =
+    p('A new resident just requested access.') +
+    p(
+      `<strong style="font-weight:600;">${escapeHtml(fullName)}</strong>${unit ? ` — Unit ${escapeHtml(unit)}` : ''}<br />` +
+      `${escapeHtml(applicantEmail)}${phone ? ` &middot; ${escapeHtml(phone)}` : ''}<br />` +
+      `<span ${MUTED_ATTRS}>Requested ${escapeHtml(when)}</span>`,
+    );
 
   const textBody = [
-    'SUNSET PENTHOUSE  ·  NEW RESIDENT REQUEST',
+    'New resident request',
     '',
     'A new resident just requested access.',
     '',
@@ -140,17 +139,15 @@ Deno.serve(async (req) => {
     `Requested ${when}`,
     '',
     `Review in admin: ${reviewUrl}`,
-    '',
-    '—',
-    '1400 N Sweetzer Ave · West Hollywood, CA',
   ].join('\n');
 
   const { html, text } = renderEmail({
-    kicker: 'New resident request',
-    title: 'A new resident just requested access.',
+    siteUrl: SITE_URL,
+    title: 'New resident request',
     bodyHtml,
-    cta: { href: reviewUrl, label: 'Review in admin →' },
-    reasonHtml,
+    cta: { href: reviewUrl, label: 'Review in admin' },
+    footerNote: "You're receiving this because you're a board member at 1400 N Sweetzer Ave.",
+    helpHref: null,   // the recipients are the admins
     previewText: `${fullName}${unit ? `, Unit ${unit}` : ''}`,
     textBody,
   });

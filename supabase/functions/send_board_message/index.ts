@@ -16,7 +16,7 @@
 // auto-injected by the Supabase Functions runtime.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-import { renderEmail, escapeHtml } from '../_shared/email_layout.ts';
+import { renderEmail, escapeHtml, p, LINK_ATTRS, MUTED_ATTRS } from '../_shared/email_layout.ts';
 
 const RESEND_API_KEY    = Deno.env.get('RESEND_API_KEY')!;
 const SUPABASE_URL      = Deno.env.get('SUPABASE_URL')!;
@@ -48,7 +48,7 @@ function jsonResponse(status: number, body: unknown): Response {
 function messageHtml(message: string): string {
   return message
     .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 1em;">${escapeHtml(p.trim()).replace(/\n/g, '<br />')}</p>`)
+    .map((para) => p(escapeHtml(para.trim()).replace(/\n/g, '<br />')))
     .join('');
 }
 
@@ -107,58 +107,54 @@ Deno.serve(async (req) => {
   }
 
   // 3. Board email: Reply-To goes straight back to the resident.
-  const senderLine =
-    `<p style="margin:0 0 1.4em;color:#80715f;font-size:13px;">` +
-    `From <strong style="color:#4a3f33;">${escapeHtml(senderName)}</strong>` +
-    ` &middot; Unit ${escapeHtml(senderUnit)}` +
-    ` &middot; <a href="mailto:${escapeHtml(senderEmail)}" style="color:#b94a2c;">${escapeHtml(senderEmail)}</a></p>`;
+  const senderLine = p(
+    `<span ${MUTED_ATTRS}>From</span> <strong style="font-weight:600;">${escapeHtml(senderName)}</strong>` +
+    `<span ${MUTED_ATTRS}> &middot; Unit ${escapeHtml(senderUnit)} &middot; </span>` +
+    `<a href="mailto:${escapeHtml(senderEmail)}" ${LINK_ATTRS}>${escapeHtml(senderEmail)}</a>`,
+  );
 
   const boardEmail = renderEmail({
-    kicker: 'Resident message',
+    siteUrl: SITE_URL,
     title: subject,
     bodyHtml: senderLine + messageHtml(message),
     cta: {
       href: `mailto:${senderEmail}?subject=${encodeURIComponent('Re: ' + subject)}`,
-      label: `Reply to ${firstName} →`,
+      label: `Reply to ${firstName}`,
     },
-    reasonHtml:
+    footerNote:
       `Sent from the Contact the Board page by an approved resident. ` +
-      `Replying to this email goes directly to ${escapeHtml(senderName)}.`,
+      `Replying to this email goes directly to ${senderName}.`,
+    helpHref: null,   // the recipients are the admins
     previewText: `Unit ${senderUnit} · ${senderName}: ${message.slice(0, 140)}`,
     textBody: [
-      `RESIDENT MESSAGE · Unit ${senderUnit} · ${senderName} <${senderEmail}>`,
+      `Resident message · Unit ${senderUnit} · ${senderName} <${senderEmail}>`,
       ``,
       subject,
       ``,
       message,
-      ``,
-      `—`,
-      `Reply to this email to answer ${firstName} directly.`,
     ].join('\n'),
   });
 
   // 4. Resident copy: replying to it reaches the board.
   const copyEmail = renderEmail({
-    kicker: 'Message sent',
+    siteUrl: SITE_URL,
     title: subject,
     bodyHtml:
-      `<p style="margin:0 0 1.4em;">Here’s a copy of your message to the board. ` +
-      `They’ll reply directly to this address.</p>` +
+      p(`<span ${MUTED_ATTRS}>Here’s a copy of your message to the board. ` +
+        `They’ll reply directly to this address.</span>`) +
       messageHtml(message),
-    cta: { href: `${SITE_URL}/home.html`, label: 'Open Sunset Penthouse →' },
-    reasonHtml:
+    cta: { href: `${SITE_URL}/home.html`, label: 'Open Sunset Penthouse' },
+    footerNote:
       `You’re receiving this because you sent the board a message from the ` +
       `Contact page. Replying to this email reaches the board too.`,
+    helpHref: null,   // this email is already a line to the admins
     previewText: `Your message to the board: ${message.slice(0, 140)}`,
     textBody: [
-      `YOUR MESSAGE TO THE BOARD`,
+      `Your message to the board`,
       ``,
       subject,
       ``,
       message,
-      ``,
-      `—`,
-      `The board will reply to this address. Replying to this email reaches the board too.`,
     ].join('\n'),
   });
 

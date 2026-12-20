@@ -12,6 +12,13 @@
 
   Subject (set alongside the template in the dashboard):
     Your Sunset Penthouse sign-in link
+
+  This is the shared email layout (supabase/functions/_shared/email_layout.ts)
+  rendered once and saved, since Supabase Auth can't call it. If the layout
+  changes, update this copy to match. Two deliberate differences: the footer's
+  "the admins" link is a mailto, because the contact page needs a sign-in this
+  reader doesn't have yet, and the copyright line has no year, because nothing
+  here runs to keep one current.
 -->
 <!doctype html>
 <html lang="en">
@@ -21,7 +28,7 @@
   <meta name="x-apple-disable-message-reformatting" />
   <meta name="color-scheme" content="light dark" />
   <meta name="supported-color-schemes" content="light dark" />
-  <title>Your Sunset Penthouse sign-in link</title>
+  <title>Your sign-in link</title>
   <!--[if mso]>
   <style>
     * { font-family: 'Segoe UI', Arial, sans-serif !important; }
@@ -29,127 +36,68 @@
   </style>
   <![endif]-->
   <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
     body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
     img  { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
-    a { text-decoration: none; }
-
+    /* iOS turns the street address into a blue link; keep it footer-grey. */
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     @media (prefers-color-scheme: dark) {
-      .sp-stage  { background: #0c0a09 !important; }
-      .sp-card   { background: #18130f !important; }
-      .sp-ink    { color: #fbf5e9 !important; }
-      .sp-body   { color: #d6c8b2 !important; }
-      .sp-muted  { color: #9c8a70 !important; }
-      .sp-rule   { border-color: #2a231c !important; }
-      .sp-btn    { background-color: #fbf5e9 !important; }
-      .sp-btn a  { color: #1c150f !important; }
-      .sp-kicker { color: #e0a37a !important; }
-    }
-
-    @media only screen and (max-width: 620px) {
-      .sp-stage-pad { padding: 20px 12px !important; }
-      .sp-card-pad  { padding: 30px 26px !important; }
-      .sp-title     { font-size: 26px !important; line-height: 1.15 !important; }
+      .sp-bg    { background: #111111 !important; }
+      .sp-ink   { color: #ffffff !important; }
+      .sp-text  { color: #ededed !important; }
+      .sp-muted { color: #7d7d7d !important; }
+      .sp-rule  { border-color: #333333 !important; }
+      .sp-btn   { background: #ededed !important; }
+      .sp-btn-a { color: #0a0a0a !important; }
+      .sp-link  { color: #52a8ff !important; }
+      .sp-quote { border-color: #333333 !important; color: #a1a1a1 !important; }
     }
   </style>
 </head>
-<body class="sp-stage" style="margin:0;padding:0;background:#f5f0e6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<body class="sp-bg" style="margin:0;padding:0;background:#ffffff;">
 
-  <!-- Hidden inbox preview -->
+  <!-- Inbox preview line. The trailing padding stops clients from pulling
+       the wordmark or body copy in after it. -->
   <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">
     Tap the button to sign in to the Sunset Penthouse resident portal.
     &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847;
     &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847;
   </div>
 
-  <table role="presentation" class="sp-stage" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f0e6" style="background:#f5f0e6;">
-    <tr><td align="center" class="sp-stage-pad" style="padding:40px 20px;">
+  <table role="presentation" class="sp-bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;">
+    <tr><td align="center" style="padding:24px 20px 48px;">
 
-      <!-- Card -->
-      <table role="presentation" class="sp-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#fffaf0;border-radius:22px;box-shadow:0 24px 60px rgba(28,21,15,0.10);">
-        <tr><td class="sp-card-pad" style="padding:44px 44px 40px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+        <tr><td align="left">
+          <a href="https://1400nsweetzer.com" class="sp-ink" style="display:inline-block;color:#000000;text-decoration:none;font-family:'Helvetica Neue',Helvetica,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:24px;line-height:22px;font-weight:300;letter-spacing:-0.01em;">Sunset<br />Penthouse</a>
+        </td></tr>
 
-          <!-- Masthead -->
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-            <tr>
-              <td width="48" style="width:48px;vertical-align:middle;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#1c150f" style="background:#1c150f;border-radius:24px;">
-                  <tr>
-                    <td width="48" height="48" align="center" valign="middle" class="sp-ink" style="width:48px;height:48px;color:#fbf5e9;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:17px;letter-spacing:0.5px;line-height:48px;">
-                      SP
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td style="vertical-align:middle;padding-left:14px;">
-                <div class="sp-ink" style="color:#1c150f;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:18px;line-height:1.15;">Sunset Penthouse</div>
-                <div class="sp-kicker" style="margin-top:3px;color:#b94a2c;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;line-height:1;">Sign in</div>
-              </td>
-            </tr>
-          </table>
+        <tr><td align="left" style="padding:42px 0 0;">
+          <h1 class="sp-ink" style="margin:0;color:#000000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;">Your sign-in link</h1>
+        </td></tr>
 
-          <!-- Title -->
-          <h1 class="sp-ink sp-title" style="margin:32px 0 14px;color:#1c150f;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:32px;line-height:1.1;letter-spacing:-0.02em;">Your sign-in link.</h1>
+        <tr><td align="left" class="sp-text" style="padding:22px 0 0;color:#171717;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:24px;">
+          <p style="margin:0 0 16px;">Tap the button below to sign in to the Sunset Penthouse resident portal. The link will only work on the device you request it from and expires after a short while.</p>
+        </td></tr>
 
-          <!-- Body -->
-          <p class="sp-body" style="margin:0 0 28px;color:#4a3f33;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;">
-            Tap the button below to sign in to the Sunset Penthouse resident
-            portal. The link will only work on the device you request it from
-            and expires after a short while.
-          </p>
-
-          <!-- Bulletproof CTA -->
+        <tr><td style="padding:16px 0 0;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
-              <td class="sp-btn" bgcolor="#1c150f" style="background:#1c150f;border-radius:999px;mso-padding-alt:0;">
-                <!--[if mso]>
-                <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ .ConfirmationURL }}" style="height:46px;v-text-anchor:middle;width:200px;" arcsize="50%" strokecolor="#1c150f" fillcolor="#1c150f">
-                  <w:anchorlock/>
-                  <center style="color:#fbf5e9;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:500;">Sign in &rarr;</center>
-                </v:roundrect>
-                <![endif]-->
-                <!--[if !mso]><!-- -->
-                <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 34px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:500;color:#fbf5e9;text-decoration:none;letter-spacing:0.02em;border-radius:999px;">Sign in &rarr;</a>
-                <!--<![endif]-->
+              <td class="sp-btn" bgcolor="#171717" style="background:#171717;border-radius:6px;mso-padding-alt:0 20px;">
+                <a href="{{ .ConfirmationURL }}" class="sp-btn-a" style="display:inline-block;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:40px;font-weight:500;color:#ffffff;text-decoration:none;border-radius:6px;">Sign in</a>
               </td>
             </tr>
           </table>
-
-          <!-- Hairline -->
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:36px;">
-            <tr>
-              <td class="sp-rule" height="1" style="height:1px;line-height:1px;font-size:1px;border-top:1px solid #e8dfd2;">&nbsp;</td>
-            </tr>
-          </table>
-
-          <!-- Security note -->
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
-            <tr>
-              <td class="sp-muted" style="color:#80715f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.65;">
-                If you didn't ask to sign in, you can safely ignore this email —
-                nothing will happen unless you open the link yourself.
-              </td>
-            </tr>
-          </table>
-
-          <!-- Address strip -->
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;">
-            <tr>
-              <td class="sp-muted" style="color:#80715f;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;line-height:1.6;">
-                1400 N Sweetzer Ave &nbsp;&middot;&nbsp; West Hollywood, CA
-              </td>
-            </tr>
-          </table>
-
         </td></tr>
-      </table>
+        <tr><td style="padding:76px 0 0;">
+          <div class="sp-rule" style="border-top:1px solid #eaeaea;font-size:0;line-height:0;">&nbsp;</div>
+        </td></tr>
 
-      <!-- Wordmark -->
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-        <tr>
-          <td align="center" class="sp-muted" style="padding:22px 20px 0;color:#9d8f79;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13px;line-height:1;">
-            Sunset Penthouse &middot; Est. mid-century
-          </td>
-        </tr>
+        <tr><td align="left" class="sp-muted" style="padding:32px 0 0;color:#666666;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:21px;">
+            <p style="margin:0 0 8px;">If you didn&#39;t ask to sign in, you can safely ignore this email — nothing will happen unless you open the link yourself.</p>
+            <p style="margin:0 0 8px;">If you'd like to report an issue, reach out to <a href="mailto:board@1400nsweetzer.com" class="sp-muted" style="color:#666666;text-decoration:underline;">the admins</a>.</p>
+            <p style="margin:0;">Copyright © Sunset Penthouse. All rights reserved.<br />1400 N Sweetzer Ave, West Hollywood, CA 90069</p>
+        </td></tr>
       </table>
 
     </td></tr>

@@ -1,6 +1,33 @@
-// Shared email chrome for Sunset Penthouse transactional emails.
-// All three templates (magic-link, resident notice, signup-notify,
-// welcome) use this layout so branding stays identical.
+// Shared chrome for every Sunset Penthouse email (resident news, welcome,
+// signup notification, board messages — and, via a pasted copy, the
+// Supabase magic-link template).
+//
+// The look is deliberately plain: wordmark, bold headline, body, one button,
+// a hairline and a small grey footer, left-aligned in a 600px column with no
+// card around it. Light by default; clients that honor prefers-color-scheme
+// (Apple Mail, iOS Mail, Outlook.com) get the dark palette. Gmail ignores
+// the media query and shows the light one.
+//
+//              light      dark
+//   page       #ffffff    #111111
+//   headline   #000000    #ffffff
+//   body       #171717    #ededed
+//   footer     #666666    #7d7d7d
+//   hairline   #eaeaea    #333333
+//   button     #171717    #ededed   (label #ffffff / #0a0a0a)
+//   link       #0068d6    #52a8ff
+
+export const BUILDING_NAME    = 'Sunset Penthouse';
+export const BUILDING_ADDRESS = '1400 N Sweetzer Ave, West Hollywood, CA 90069';
+
+const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+// Same face and metrics as .top-bar__brand-name on the site.
+const WORDMARK_FONT = "'Helvetica Neue',Helvetica,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
+
+// Attribute strings for content the callers build themselves, so links and
+// secondary text pick up the dark palette too.
+export const LINK_ATTRS  = 'class="sp-link" style="color:#0068d6;text-decoration:underline;"';
+export const MUTED_ATTRS = 'class="sp-muted" style="color:#666666;"';
 
 export interface EmailCta {
   href: string;
@@ -8,13 +35,16 @@ export interface EmailCta {
 }
 
 export interface EmailInput {
-  kicker: string;         // e.g. "WELCOME" or "NEW RESIDENT REQUEST"
-  title: string;          // italic Fraunces headline, already plain text
-  bodyHtml: string;       // pre-escaped HTML for the main paragraph block
-  cta: EmailCta;          // { href, label }
-  reasonHtml?: string;    // optional grey footer text, pre-escaped HTML
-  previewText: string;    // inbox preview; plain text, pre-escaped
-  textBody: string;       // full plain-text alternative
+  siteUrl: string;          // public origin of the site, no trailing slash
+  title: string;            // headline, plain text
+  bodyHtml: string;         // trusted, pre-escaped HTML — build it with p()
+  cta?: EmailCta;           // the one button, if the email has an action
+  footerNote?: string;      // optional first footer line, plain text
+  // Where "reach out to the admins" points. Defaults to the site's contact
+  // page; pass null to leave the line out (emails that go to the admins).
+  helpHref?: string | null;
+  previewText: string;      // inbox preview, plain text
+  textBody: string;         // plain-text content; the footer is appended
 }
 
 export interface RenderedEmail {
@@ -28,25 +58,37 @@ export function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+/** A body paragraph. `html` must already be escaped. */
+export function p(html: string): string {
+  return `<p style="margin:0 0 16px;">${html}</p>`;
+}
+
 export function renderEmail(input: EmailInput): RenderedEmail {
-  const { kicker, title, bodyHtml, cta, reasonHtml, previewText, textBody } = input;
+  const { siteUrl, title, bodyHtml, cta, footerNote, previewText, textBody } = input;
+  const helpHref = input.helpHref === undefined ? `${siteUrl}/contact.html` : input.helpHref;
+  const copyright = `Copyright © ${new Date().getFullYear()} ${BUILDING_NAME}. All rights reserved.`;
 
-  const safeHref   = escapeHtml(cta.href);
-  const safeLabel  = escapeHtml(cta.label);
-  const safeKicker = escapeHtml(kicker);
-  const safeTitle  = escapeHtml(title);
-  const safePreview = escapeHtml(previewText);
+  const safeTitle = escapeHtml(title);
+  const footerLink = (href: string, label: string) =>
+    `<a href="${escapeHtml(href)}" class="sp-muted" style="color:#666666;text-decoration:underline;">${label}</a>`;
 
-  const reasonBlock = reasonHtml
+  const button = cta
     ? `
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;">
+        <tr><td style="padding:16px 0 0;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
-              <td class="sp-muted" style="color:#80715f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.65;">
-                ${reasonHtml}
+              <td class="sp-btn" bgcolor="#171717" style="background:#171717;border-radius:6px;mso-padding-alt:0 20px;">
+                <a href="${escapeHtml(cta.href)}" class="sp-btn-a" style="display:inline-block;padding:0 20px;font-family:${SANS};font-size:16px;line-height:40px;font-weight:500;color:#ffffff;text-decoration:none;border-radius:6px;">${escapeHtml(cta.label)}</a>
               </td>
             </tr>
-          </table>`
+          </table>
+        </td></tr>`
     : '';
+
+  const footer = [
+    footerNote ? escapeHtml(footerNote) : '',
+    helpHref ? `If you'd like to report an issue, reach out to ${footerLink(helpHref, 'the admins')}.` : '',
+  ].filter(Boolean).map((line) => `<p style="margin:0 0 8px;">${line}</p>`).join('\n            ');
 
   const html = `<!doctype html>
 <html lang="en">
@@ -64,103 +106,58 @@ export function renderEmail(input: EmailInput): RenderedEmail {
   </style>
   <![endif]-->
   <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
     body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
     img  { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
-    a { text-decoration: none; }
+    /* iOS turns the street address into a blue link; keep it footer-grey. */
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     @media (prefers-color-scheme: dark) {
-      .sp-stage  { background: #0c0a09 !important; }
-      .sp-card   { background: #18130f !important; }
-      .sp-ink    { color: #fbf5e9 !important; }
-      .sp-body   { color: #d6c8b2 !important; }
-      .sp-muted  { color: #9c8a70 !important; }
-      .sp-rule   { border-color: #2a231c !important; }
-      .sp-btn    { background-color: #fbf5e9 !important; }
-      .sp-btn a  { color: #1c150f !important; }
-      .sp-kicker { color: #e0a37a !important; }
-    }
-    @media only screen and (max-width: 620px) {
-      .sp-stage-pad { padding: 20px 12px !important; }
-      .sp-card-pad  { padding: 30px 26px !important; }
-      .sp-title     { font-size: 26px !important; line-height: 1.15 !important; }
-      .sp-excerpt   { font-size: 15px !important; }
+      .sp-bg    { background: #111111 !important; }
+      .sp-ink   { color: #ffffff !important; }
+      .sp-text  { color: #ededed !important; }
+      .sp-muted { color: #7d7d7d !important; }
+      .sp-rule  { border-color: #333333 !important; }
+      .sp-btn   { background: #ededed !important; }
+      .sp-btn-a { color: #0a0a0a !important; }
+      .sp-link  { color: #52a8ff !important; }
+      .sp-quote { border-color: #333333 !important; color: #a1a1a1 !important; }
     }
   </style>
 </head>
-<body class="sp-stage" style="margin:0;padding:0;background:#f5f0e6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<body class="sp-bg" style="margin:0;padding:0;background:#ffffff;">
 
+  <!-- Inbox preview line. The trailing padding stops clients from pulling
+       the wordmark or body copy in after it. -->
   <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">
-    ${safePreview}
+    ${escapeHtml(previewText)}
     &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847;
     &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847;
   </div>
 
-  <table role="presentation" class="sp-stage" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f0e6" style="background:#f5f0e6;">
-    <tr><td align="center" class="sp-stage-pad" style="padding:40px 20px;">
-
-      <table role="presentation" class="sp-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#fffaf0;border-radius:22px;box-shadow:0 24px 60px rgba(28,21,15,0.10);">
-        <tr><td class="sp-card-pad" style="padding:44px 44px 40px;">
-
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-            <tr>
-              <td width="48" style="width:48px;vertical-align:middle;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#1c150f" style="background:#1c150f;border-radius:24px;">
-                  <tr>
-                    <td width="48" height="48" align="center" valign="middle" class="sp-ink" style="width:48px;height:48px;color:#fbf5e9;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:17px;letter-spacing:0.5px;line-height:48px;">
-                      SP
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td style="vertical-align:middle;padding-left:14px;">
-                <div class="sp-ink" style="color:#1c150f;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:18px;line-height:1.15;">Sunset Penthouse</div>
-                <div class="sp-kicker" style="margin-top:3px;color:#b94a2c;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;line-height:1;">${safeKicker}</div>
-              </td>
-            </tr>
-          </table>
-
-          <h1 class="sp-ink sp-title" style="margin:32px 0 14px;color:#1c150f;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:32px;line-height:1.1;letter-spacing:-0.02em;">${safeTitle}</h1>
-
-          <div class="sp-body" style="margin:0 0 28px;color:#4a3f33;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;">${bodyHtml}</div>
-
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-            <tr>
-              <td class="sp-btn" bgcolor="#1c150f" style="background:#1c150f;border-radius:999px;mso-padding-alt:0;">
-                <!--[if mso]>
-                <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${safeHref}" style="height:46px;v-text-anchor:middle;width:260px;" arcsize="50%" strokecolor="#1c150f" fillcolor="#1c150f">
-                  <w:anchorlock/>
-                  <center style="color:#fbf5e9;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:500;">${safeLabel}</center>
-                </v:roundrect>
-                <![endif]-->
-                <!--[if !mso]><!-- -->
-                <a href="${safeHref}" style="display:inline-block;padding:14px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:500;color:#fbf5e9;text-decoration:none;letter-spacing:0.02em;border-radius:999px;">${safeLabel}</a>
-                <!--<![endif]-->
-              </td>
-            </tr>
-          </table>
-
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:36px;">
-            <tr>
-              <td class="sp-rule" height="1" style="height:1px;line-height:1px;font-size:1px;border-top:1px solid #e8dfd2;">&nbsp;</td>
-            </tr>
-          </table>
-
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
-            <tr>
-              <td class="sp-muted" style="color:#80715f;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;line-height:1.6;">
-                1400 N Sweetzer Ave &nbsp;&middot;&nbsp; West Hollywood, CA
-              </td>
-            </tr>
-          </table>${reasonBlock}
-
-        </td></tr>
-      </table>
+  <table role="presentation" class="sp-bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;">
+    <tr><td align="center" style="padding:24px 20px 48px;">
 
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-        <tr>
-          <td align="center" class="sp-muted" style="padding:22px 20px 0;color:#9d8f79;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13px;line-height:1;">
-            Sunset Penthouse &middot; Est. mid-century
-          </td>
-        </tr>
+        <tr><td align="left">
+          <a href="${escapeHtml(siteUrl)}" class="sp-ink" style="display:inline-block;color:#000000;text-decoration:none;font-family:${WORDMARK_FONT};font-size:24px;line-height:22px;font-weight:300;letter-spacing:-0.01em;">Sunset<br />Penthouse</a>
+        </td></tr>
+
+        <tr><td align="left" style="padding:42px 0 0;">
+          <h1 class="sp-ink" style="margin:0;color:#000000;font-family:${SANS};font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;">${safeTitle}</h1>
+        </td></tr>
+
+        <tr><td align="left" class="sp-text" style="padding:22px 0 0;color:#171717;font-family:${SANS};font-size:16px;line-height:24px;">
+          ${bodyHtml}
+        </td></tr>
+${button}
+        <tr><td style="padding:${cta ? 76 : 60}px 0 0;">
+          <div class="sp-rule" style="border-top:1px solid #eaeaea;font-size:0;line-height:0;">&nbsp;</div>
+        </td></tr>
+
+        <tr><td align="left" class="sp-muted" style="padding:32px 0 0;color:#666666;font-family:${SANS};font-size:14px;line-height:21px;">
+            ${footer}
+            <p style="margin:0;">${escapeHtml(copyright)}<br />${escapeHtml(BUILDING_ADDRESS)}</p>
+        </td></tr>
       </table>
 
     </td></tr>
@@ -168,5 +165,15 @@ export function renderEmail(input: EmailInput): RenderedEmail {
 </body>
 </html>`;
 
-  return { html, text: textBody };
+  const text = [
+    textBody.trim(),
+    '',
+    '--',
+    footerNote || null,
+    helpHref ? `If you'd like to report an issue, reach out to the admins: ${helpHref}` : null,
+    copyright,
+    BUILDING_ADDRESS,
+  ].filter((line) => line !== null).join('\n');
+
+  return { html, text };
 }
