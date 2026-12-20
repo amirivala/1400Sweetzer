@@ -1,17 +1,15 @@
 <!--
   Sunset Penthouse · Auth · Magic Link
-  Paste into: Supabase Dashboard → Authentication → Email Templates → Magic Link
+  Sent when a resident who already has an account asks for a sign-in link
+  (auth/signin.html).
 
-  Supabase Auth variables available in this template:
-    {{ .ConfirmationURL }}  — the one-tap sign-in URL (use for the button)
-    {{ .SiteURL }}
-    {{ .Email }}
+  Where it lives: Supabase → Authentication → Email Templates → Magic Link
+  Subject there:  Your Sunset Penthouse sign-in link
 
-  Note: we only use the magic link. The site has no page for typing a
-  6-digit {{ .Token }} code, so we deliberately don't show one here.
-
-  Subject (set alongside the template in the dashboard):
-    Your Sunset Penthouse sign-in link
+  This note is not part of the email: apply the template from the doctype
+  line down. The button's link is Supabase's ConfirmationURL variable. There
+  is deliberately no 6-digit code, because the site has no page for typing
+  one.
 
   This is the shared email layout (supabase/functions/_shared/email_layout.ts)
   rendered once and saved, since Supabase Auth can't call it. If the layout
