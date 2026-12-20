@@ -1,0 +1,9 @@
+# Files Vercel leaves out of the published website.
+#
+# Vercel publishes every file in this repo as a page on 1400nsweetzer.com.
+# These are the project's working files — database setup, email code and
+# planning notes. The site never loads them, so they stay off it.
+# (Supabase functions are deployed with the Supabase CLI, not by Vercel.)
+/supabase
+/docs
+/README.md
