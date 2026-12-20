@@ -5,6 +5,11 @@
   ],
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/bulletin.html", "destination": "/home.html", "permanent": false },
+    { "source": "/calendar.html", "destination": "/home.html", "permanent": false },
+    { "source": "/admin/events.html", "destination": "/admin/index.html", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

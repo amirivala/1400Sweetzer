@@ -3,6 +3,10 @@ supabase/.env
 supabase/config.toml
 .env
 
+# Local screenshots of admin pages. They show residents' names and phone
+# numbers, and anything committed here is also served publicly by the site.
+pending-residents.png
+
 # OS
 .DS_Store
 

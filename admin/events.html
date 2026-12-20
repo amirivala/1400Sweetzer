@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c0a09" />
+  <meta name="theme-color" content="#000000" />
   <title>Events · Admin · Sunset Penthouse</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,30..100;1,9..144,300..700,30..100&family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" />
-  <link rel="stylesheet" href="/assets/styles.css?v=20" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" />
+  <link rel="stylesheet" href="/assets/styles.css?v=21" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body class="page">
@@ -33,7 +33,7 @@
     </section>
   </main>
 
-  <dialog id="eventDialog" class="modal liquid-glass-strong">
+  <dialog id="eventDialog" class="modal">
     <div class="modal__inner">
       <button class="modal__close" id="closeBtn" type="button" aria-label="Close">×</button>
       <h2 class="modal__title" id="dialogTitle">New event</h2>
@@ -67,7 +67,7 @@
 
         <div class="modal-actions">
           <p id="formError" class="modal-error" role="alert"></p>
-          <button type="button" class="cta liquid-glass-strong" id="cancelBtn"><span>Cancel</span></button>
+          <button type="button" class="cta cta--quiet" id="cancelBtn"><span>Cancel</span></button>
           <button type="submit" class="cta cta--solid" id="submitBtn"><span id="submitLabel">Save</span></button>
         </div>
       </form>
@@ -78,7 +78,7 @@
   <script src="/assets/env.js"></script>
   <script src="/assets/supabase-client.js"></script>
   <script src="/assets/admin-guard.js"></script>
-  <script src="/assets/page-shell.js?v=11"></script>
+  <script src="/assets/page-shell.js?v=12"></script>
   <script src="/assets/dom.js"></script>
   <script>
     (async () => {
@@ -195,7 +195,7 @@
             e.location ? el('span', { text: '· ' + e.location }) : null,
             past ? el('span', { class: 'admin-status-pill admin-status-pill--draft', text: 'Past' }) : null,
           );
-          return el('article', { class: 'card liquid-glass admin-row' },
+          return el('article', { class: 'card admin-row' },
             el('div', { class: 'admin-row__main' },
               el('div', { class: 'admin-row__title', text: e.title }),
               meta,

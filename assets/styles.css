@@ -1,24 +1,33 @@
 /* ============================================================
-   Sunset Penthouse — design system v2
-   Cinematic editorial: full-bleed photo, italic display serif,
-   liquid-glass UI chrome, white-on-dark.
+   Sunset Penthouse — design system v3
+   Neutral black and white. Full-bleed building photo, bold
+   headlines in the wordmark's typeface (Helvetica Neue), flat
+   graphite cards. No warm tint and no italics anywhere.
    ============================================================ */
 
 /* ---------- Tokens ----------------------------------------- */
 :root {
-  /* Color */
-  --ink:        #0c0a09;
-  --ink-soft:   #1c1815;
-  --paper:      #faf6ec;
-  --paper-mute: rgba(250, 246, 236, 0.72);
-  --paper-dim:  rgba(250, 246, 236, 0.55);
-  --paper-low:  rgba(250, 246, 236, 0.35);
-  --terracotta: #d96a3f;
-  --amber:      #e0a76b;
-  --sage:       #a4b58e;
-  --cream:      #f5f0e6;
-  --cream-deep: #ece4d2;
-  --sand-line:  #c9bca0;
+  /* Color — strictly neutral. No warm cast anywhere. */
+  --ink:        #000000;
+  --ink-soft:   #1c1c1e;
+  --paper:      #f5f5f7;
+  --paper-mute: rgba(245, 245, 247, 0.72);
+  --paper-dim:  rgba(245, 245, 247, 0.55);
+  --paper-low:  rgba(245, 245, 247, 0.35);
+
+  /* Surfaces — flat fills, one step apart */
+  --surface:        #1c1c1e;
+  --surface-raised: #2c2c2e;
+  --hairline:       rgba(255, 255, 255, 0.08);
+
+  /* Accent — mid-century orange, the site's one extra color. Use it
+     solid and sparingly: links, focus, selected states, small markers.
+     Never lay it over a dark surface as a translucent wash — a dimmed
+     orange reads as brown. */
+  --accent:      #f26a1b;
+  --success:     #30d158;
+  --warning:     #ffd60a;
+  --danger:      #ff453a;
 
   /* Glass */
   --glass-bg:        rgba(255, 255, 255, 0.06);
@@ -27,8 +36,9 @@
   --glass-shadow:    0 4px 30px rgba(0, 0, 0, 0.18);
   --glass-blur:      14px;
 
-  /* Type */
-  --serif: "Fraunces", "Iowan Old Style", "Charter", Georgia, serif;
+  /* Type — headlines use the wordmark's face, bold. Body and labels
+     stay on Geist / Geist Mono. */
+  --display: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   --sans:  "Geist", -apple-system, "SF Pro Text", system-ui, sans-serif;
   --mono:  "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
@@ -51,7 +61,7 @@
   /* Geometry */
   --radius-sm: 6px;
   --radius:    14px;
-  --radius-lg: 20px;
+  --radius-lg: 18px;
   --radius-xl: 28px;
   --radius-pill: 999px;
 
@@ -73,6 +83,8 @@ html {
 body {
   background: var(--ink);
   color: var(--paper);
+  /* Native radios and checkboxes pick up the accent too. */
+  accent-color: var(--accent);
   font-family: var(--sans);
   font-size: var(--step-0);
   line-height: 1.55;
@@ -84,14 +96,19 @@ body {
 }
 
 a { color: inherit; text-decoration: none; }
+/* Nothing in the interface is italic. The one exception is emphasis a
+   writer adds inside a post body (see .article__body em). */
+em, i, cite, dfn, address { font-style: normal; }
 img { display: block; max-width: 100%; height: auto; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 
-::selection { background: var(--terracotta); color: var(--paper); }
+::selection { background: var(--accent); color: #000; }
 
-/* ---------- Liquid glass primitives ----------------------- */
-/* Soft variant — for nav pills, badges, content cards over photo */
+/* ---------- Liquid glass ---------------------------------- */
+/* Floating chrome only: the nav pill and the home page's "Latest"
+   pill, both of which sit over the photo. Content cards are flat —
+   see .card. */
 .liquid-glass {
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
@@ -126,65 +143,24 @@ button { background: none; border: 0; cursor: pointer; }
   z-index: 1;
 }
 
-/* Strong variant — for primary CTAs, more pronounced glow border */
-.liquid-glass-strong {
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(40px) saturate(160%);
-  -webkit-backdrop-filter: blur(40px) saturate(160%);
-  border: 0;
-  box-shadow:
-    4px 4px 14px rgba(0, 0, 0, 0.12),
-    inset 0 1px 1px rgba(255, 255, 255, 0.18);
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.liquid-glass-strong::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.4px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.20) 20%,
-    rgba(255, 255, 255, 0)    40%,
-    rgba(255, 255, 255, 0)    60%,
-    rgba(255, 255, 255, 0.20) 80%,
-    rgba(255, 255, 255, 0.55) 100%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* ---------- Brand mark (small, top-left) ------------------ */
-/*  A circular monogram for "Sunset Penthouse" — the SP set in
-    Fraunces italic, set inside a glass disc. Used in the navbar
-    and on the auth screens.                                      */
+/* ---------- Brand mark (auth screens) --------------------- */
+/*  A circular "SP" monogram in the wordmark's face, bold, on a
+    solid white disc.                                             */
 .mark {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.2rem;
-  letter-spacing: -0.04em;
-  color: var(--paper);
+  background: var(--paper);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.03em;
+  color: var(--ink);
   flex-shrink: 0;
 }
-.mark > span {
-  position: relative;
-  z-index: 2;
-  line-height: 1;
-  transform: translateY(-1px);
-}
+.mark > span { line-height: 1; }
 
 /* ---------- The hero stage (full-bleed) ------------------- */
 /*  A single edge-to-edge canvas: building photo behind, dark
@@ -210,7 +186,7 @@ button { background: none; border: 0; cursor: pointer; }
   z-index: 0;
   overflow: hidden;
   background:
-    radial-gradient(circle at 70% 35%, #b7754d 0%, #5a3322 45%, #1a0e08 100%);
+    radial-gradient(circle at 70% 35%, #3a3a3c 0%, #1c1c1e 45%, #000000 100%);
 }
 
 /* The poster photo: paints first, stays as fallback. */
@@ -222,11 +198,12 @@ button { background: none; border: 0; cursor: pointer; }
   height: 100%;
   object-fit: cover;
   object-position: center 40%;
-  /* Warm-tone + dim the source so the building stays visible but
-     overlay text always has real contrast. brightness(0.65) is the
-     sweet spot from testing — still see the architecture, but white
-     headlines pop. */
-  filter: contrast(1.10) brightness(0.65) sepia(0.18) hue-rotate(-8deg) saturate(1.05);
+  /* Dim the source so the building stays visible but overlay text
+     always has real contrast. brightness(0.65) is the sweet spot from
+     testing — still see the architecture, but white headlines pop.
+     No color grading: the photo and video are black and white and
+     stay that way. */
+  filter: contrast(1.10) brightness(0.65);
 }
 
 /* The video sits ON TOP of the photo, hidden until it can play. */
@@ -307,8 +284,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 .top-bar__brand-name {
   display: inline-block;
-  font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-  font-style: normal;
+  font-family: var(--display);
   font-weight: 300;
   font-size: 24px;
   line-height: 22px;
@@ -494,7 +470,7 @@ button { background: none; border: 0; cursor: pointer; }
   flex-direction: column;
   align-items: stretch;
   padding: 6rem clamp(1.2rem, 6vw, 2rem) 2rem;
-  background: rgba(12, 10, 9, 0.94);
+  background: rgba(0, 0, 0, 0.92);
   backdrop-filter: blur(36px) saturate(160%);
   -webkit-backdrop-filter: blur(36px) saturate(160%);
   overflow-y: auto;
@@ -523,12 +499,12 @@ button { background: none; border: 0; cursor: pointer; }
   align-items: center;
   justify-content: space-between;
   padding: 1.15rem 0.25rem;
-  font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--display);
   font-weight: 300;
   font-size: 1.75rem;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: rgba(250, 246, 236, 0.85);
+  color: rgba(245, 245, 247, 0.85);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   opacity: 0;
   transform: translateY(10px);
@@ -544,9 +520,7 @@ button { background: none; border: 0; cursor: pointer; }
 .nav-drawer__link:hover { color: var(--paper); }
 .nav-drawer__link[aria-current="page"] {
   color: var(--paper);
-  font-style: italic;
-  font-family: var(--serif);
-  font-weight: 400;
+  font-weight: 700;
 }
 .nav-drawer__link .chev {
   opacity: 0.35;
@@ -554,7 +528,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 .nav-drawer__link:hover .chev { opacity: 1; transform: translateX(3px); }
 
-/* Stagger the blur-in as the drawer opens (keeps the editorial feel). */
+/* Stagger the links in as the drawer opens. */
 .nav-drawer.is-open .nav-drawer__link:nth-child(1) { transition-delay: 0.04s; }
 .nav-drawer.is-open .nav-drawer__link:nth-child(2) { transition-delay: 0.10s; }
 .nav-drawer.is-open .nav-drawer__link:nth-child(3) { transition-delay: 0.16s; }
@@ -669,13 +643,13 @@ button { background: none; border: 0; cursor: pointer; }
   content: "";
   width: 6px; height: 6px;
   border-radius: 50%;
-  background: var(--terracotta);
-  box-shadow: 0 0 0 3px rgba(217, 106, 63, 0.25);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(242, 106, 27, 0.25);
   animation: pulse 1.8s ease-in-out infinite;
 }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(217, 106, 63, 0.25); }
-  50%      { box-shadow: 0 0 0 6px rgba(217, 106, 63, 0.05); }
+  0%, 100% { box-shadow: 0 0 0 3px rgba(242, 106, 27, 0.25); }
+  50%      { box-shadow: 0 0 0 6px rgba(242, 106, 27, 0.05); }
 }
 .update-pill__text {
   position: relative;
@@ -686,52 +660,45 @@ button { background: none; border: 0; cursor: pointer; }
   max-width: min(60vw, 520px);
 }
 
-/* The display headline — single inline-flex row with two parts:
-   a small italic "Welcome" tucked to the left of a much larger
-   italic "to Sunset Penthouse.", both sharing the same baseline.
-   Wraps to two lines on phones (still left-aligned).               */
+/* The display headline — the building's name in the wordmark's
+   typeface, bold. On the resident home a small "Welcome to" sits
+   above it; both lines are centered.                              */
 .hero-display {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "opsz" 144, "SOFT" 30;
-  color: var(--paper);
-  /* Apple-style layered drop shadow — three stacked shadows of
-     progressively larger blur build a soft ambient halo that keeps
-     text legible against any patch of the photo without a visible
-     "drop shadow" look. */
+  font-family: var(--display);
+  font-weight: 700;
+  color: #ffffff;
+  /* Layered drop shadow — three stacked shadows of progressively
+     larger blur build a soft ambient halo that keeps text legible
+     against any patch of the photo without a visible "drop shadow"
+     look. */
   text-shadow:
     0 1px 2px  rgba(0, 0, 0, 0.55),
     0 3px 10px rgba(0, 0, 0, 0.45),
     0 12px 40px rgba(0, 0, 0, 0.40);
   margin-inline: auto;
 
-  /* Two-line stacked editorial hero: the small italic "Welcome"
-     prelude sits above the much larger italic main line, both
-     centered. */
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.05em;
+  gap: 0.3em;
   text-align: center;
   max-width: 100%;
 }
 
 .hero-display__small {
   font-size: clamp(0.95rem, 0.6rem + 1.1vw, 1.55rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.005em;
-  color: rgba(255, 250, 240, 0.92);
-  font-variation-settings: "opsz" 60, "SOFT" 50;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
 }
 .hero-display__big {
   font-size: clamp(1.9rem, 0.4rem + 6.5vw, 7.5rem);
-  font-weight: 400;
-  line-height: 0.94;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   white-space: nowrap;
 }
 
@@ -739,23 +706,21 @@ button { background: none; border: 0; cursor: pointer; }
    Penthouse" is short enough that the responsive clamp keeps it
    inside the viewport on phones. */
 @media (max-width: 640px) {
-  .hero-display { gap: 0.15em; }
+  .hero-display { gap: 0.2em; }
   .hero-display__small { white-space: normal; }
 }
 
 /* Formal legal designation under the name — mono uppercase tracking,
    matching the address-strip caption vocabulary so it reads as an
-   official masthead line rather than a serif subtitle. */
+   official masthead line rather than a subtitle. */
 .hero-display__entity {
   font-family: var(--mono);
-  font-style: normal;
-  font-variation-settings: normal;
   font-size: clamp(0.62rem, 0.5rem + 0.45vw, 0.82rem);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(255, 250, 240, 0.82);
+  color: rgba(255, 255, 255, 0.82);
   margin-top: 1.15em;
 }
 @media (max-width: 640px) {
@@ -768,7 +733,7 @@ button { background: none; border: 0; cursor: pointer; }
   font-weight: 400;
   font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.1rem);
   line-height: 1.55;
-  color: rgba(255, 250, 240, 0.95);
+  color: rgba(255, 255, 255, 0.95);
   max-width: min(56ch, 100%);
   margin-inline: auto;
   text-shadow:
@@ -812,9 +777,12 @@ button { background: none; border: 0; cursor: pointer; }
 }
 .cta--solid:hover { background: #fff; }
 
+/* Secondary action on a card or dialog (Cancel, Save draft, Sign out) */
+.cta--quiet { background: var(--surface-raised); color: var(--paper); }
+.cta--quiet:hover { background: #3a3a3c; }
+
 .cta-arrow { transition: transform 0.2s var(--ease); }
 .cta:hover .cta-arrow { transform: translate(2px, -2px); }
-.cta-play { color: var(--terracotta); }
 
 /* ---------- Bottom strip: building plaque ----------------- */
 /*  Sits at the bottom of the hero like an architectural caption
@@ -829,7 +797,7 @@ button { background: none; border: 0; cursor: pointer; }
   font-size: 0.7rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(255, 250, 240, 0.85);
+  color: rgba(255, 255, 255, 0.85);
   text-shadow:
     0 1px 2px rgba(0, 0, 0, 0.60),
     0 2px 8px rgba(0, 0, 0, 0.40);
@@ -843,7 +811,7 @@ button { background: none; border: 0; cursor: pointer; }
 .address-strip__dot {
   display: inline-block;
   width: 5px; height: 5px; border-radius: 50%;
-  background: var(--terracotta);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 /* ---------- Auth pages (signin / callback) --------------- */
@@ -860,27 +828,17 @@ button { background: none; border: 0; cursor: pointer; }
   align-content: safe center;
   padding: var(--gap-4);
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 70% 30%, #2a2a2a 0%, #0a0a0a 70%);
-}
-.auth-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  z-index: 0;
-  mix-blend-mode: overlay;
-  pointer-events: none;
+  background: var(--ink);
 }
 
 .auth-card {
   width: min(440px, 100%);
   border-radius: var(--radius-xl);
   padding: 2.4rem 2rem 2.1rem;
+  background: var(--surface);
   position: relative;
   z-index: 2;
 }
-.auth-card > * { position: relative; z-index: 2; }
 .auth-brand {
   display: flex;
   align-items: center;
@@ -888,19 +846,20 @@ button { background: none; border: 0; cursor: pointer; }
   margin-bottom: 1.6rem;
 }
 .auth-brand-name {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.35rem;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 1.3rem;
   letter-spacing: -0.01em;
   color: var(--paper);
 }
 .auth-title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(2rem, 1.4rem + 2vw, 2.8rem);
-  line-height: 1;
-  margin-bottom: 0.5rem;
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.6rem;
   color: var(--paper);
 }
 .auth-sub {
@@ -988,14 +947,12 @@ button { background: none; border: 0; cursor: pointer; }
   gap: 1rem;
   padding: 1rem 1.2rem;
   border-radius: 14px;
+  background: var(--surface);
   text-decoration: none;
   color: var(--paper);
-  transition: transform 0.18s var(--ease), background 0.2s var(--ease);
+  transition: background 0.2s var(--ease);
 }
-.doc-row:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.06);
-}
+.doc-row:hover { background: var(--surface-raised); }
 .doc-row:hover .doc-row__arrow { transform: translateY(2px); }
 .doc-row__type {
   font-family: var(--mono);
@@ -1017,11 +974,11 @@ button { background: none; border: 0; cursor: pointer; }
   min-width: 0;
 }
 .doc-row__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.15rem;
-  line-height: 1.18;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   color: var(--paper);
 }
 .doc-row__note {
@@ -1133,7 +1090,7 @@ button { background: none; border: 0; cursor: pointer; }
 .attach-chip--off { color: var(--paper-mute); cursor: default; opacity: 0.7; }
 .attach-chip--off:hover { background: rgba(255, 255, 255, 0.06); transform: none; }
 .doc-row--off { color: var(--paper-mute); cursor: default; }
-.doc-row--off:hover { transform: none; background: none; }
+.doc-row--off:hover { background: var(--surface); }
 .attach-chip__icon { font-size: 0.8rem; line-height: 1; }
 .attach-chip__name {
   min-width: 0;
@@ -1168,21 +1125,10 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 .hist-shell {
   position: relative;
   min-height: 100svh;
-  background:
-    radial-gradient(ellipse at 25% 0%, #1c1611 0%, #0a0807 70%),
-    #0a0807;
+  background: var(--ink);
   color: var(--paper);
   isolation: isolate;
   overflow-x: hidden;
-}
-.hist-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  z-index: 0;
-  mix-blend-mode: overlay;
-  pointer-events: none;
 }
 /* When the visitor is signed in, page-shell.js prepends the resident
    nav-pill at body level. We mirror the sticky/translucent treatment
@@ -1192,7 +1138,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   position: sticky;
   top: 0;
   z-index: 101;
-  background: rgba(12, 10, 9, 0.55);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -1227,20 +1173,19 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   margin-bottom: 1.6rem;
 }
 .hist-hero__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(2.6rem, 4vw + 1.6rem, 5.6rem);
-  line-height: 0.95;
-  letter-spacing: -0.025em;
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(2.4rem, 3.4vw + 1.5rem, 4.8rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--paper);
   margin: 0 0 1.4rem;
 }
 .hist-hero__title em {
-  font-style: italic;
-  color: var(--paper-mute);
+  color: var(--paper-dim);
   font-size: 0.62em;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
 }
 .hist-hero__lede {
   max-width: 580px;
@@ -1250,7 +1195,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   color: var(--paper-mute);
   font-weight: 300;
 }
-.hist-hero__lede em { font-style: italic; color: var(--paper); }
+.hist-hero__lede em { color: var(--paper); }
 
 .hist-chapter {
   display: grid;
@@ -1268,7 +1213,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 .hist-clipping {
   margin: 0;
   padding: 1.1rem 1.1rem 0.9rem;
-  background: #f4ead6;
+  background: #f5f5f7;
   border-radius: 5px;
   box-shadow:
     0 2px 0 rgba(0,0,0,0.05),
@@ -1292,19 +1237,18 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   font-size: 0.65rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #6b5e4a;
+  color: #6e6e73;
   text-align: center;
 }
 
 .hist-chapter__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(1.6rem, 1vw + 1.4rem, 2.4rem);
-  line-height: 1.05;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 0.9vw + 1.3rem, 2.1rem);
+  line-height: 1.1;
   color: var(--paper);
   margin: 0 0 1.1rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 .hist-chapter__copy p {
   font-size: 1rem;
@@ -1321,9 +1265,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   margin: 1.3rem 0 0;
   padding: 0.4rem 0 0.4rem 1.1rem;
   border-left: 2px solid rgba(255,255,255,0.18);
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   color: var(--paper);
   line-height: 1.55;
 }
@@ -1331,7 +1273,6 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   display: block;
   margin-top: 0.7rem;
   font-family: var(--mono);
-  font-style: normal;
   font-size: 0.68rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1427,9 +1368,8 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 
 /* ============================================================
    Inner pages: news / calendar / directory / providers / account
-   Dark scrollable layout. Same top bar + brand mark as the home,
-   but the cinematic full-bleed photo gives way to an editorial
-   reading layout with a subtle ambient backdrop.
+   Dark scrollable layout. Same top bar as the home, but the
+   full-bleed photo gives way to a plain black reading layout.
    ============================================================ */
 .page {
   min-height: 100svh;
@@ -1440,36 +1380,13 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   isolation: isolate;
   color: var(--paper);
 }
-.page::before {
-  /* Soft ambient warm glow that hints at the building's palette
-     without competing with content. Fixed so it stays put on scroll. */
-  content: "";
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 80% -10%, rgba(217, 106, 63, 0.16), transparent 70%),
-    radial-gradient(ellipse 70% 60% at 0% 100%, rgba(225, 167, 107, 0.10), transparent 70%),
-    var(--ink);
-  z-index: -2;
-}
-.page::after {
-  /* Fine paper grain matching the rest of the brand */
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  z-index: -1;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-}
-
 /* The page-level top bar shares classes with .top-bar but on inner
    pages we want it sticky and slightly translucent over content. */
 .page > .top-bar {
   position: sticky;
   top: 0;
   z-index: 101;
-  background: rgba(12, 10, 9, 0.55);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -1482,7 +1399,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   padding-block: clamp(1.5rem, 3vh, 2.5rem) clamp(2rem, 5vh, 4rem);
 }
 
-/* ---------- Page header (kicker + italic title + sub) ----- */
+/* ---------- Page header (kicker + bold title + sub) ------- */
 .page-header {
   padding-block: clamp(1.5rem, 3vh, 2.5rem) clamp(1rem, 2vh, 1.75rem);
   display: grid;
@@ -1496,16 +1413,17 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   font-size: 0.74rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--terracotta);
+  color: var(--paper-dim);
 }
 
 .page-header__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "opsz" 144, "SOFT" 30;
-  font-size: clamp(2.4rem, 1.4rem + 4vw, 4.6rem);
-  line-height: 0.95;
+  font-family: var(--display);
+  font-weight: 700;
+  /* Page titles are set in capitals on every page. Caps run wider and
+     want looser tracking than mixed case. */
+  text-transform: uppercase;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  line-height: 1.02;
   letter-spacing: -0.025em;
   color: var(--paper);
   text-wrap: balance;
@@ -1529,19 +1447,23 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   margin-block: var(--gap-4);
 }
 
-/* ---------- Cards (dark theme) --------------------------- */
+/* ---------- Cards ----------------------------------------- */
+/*  Flat graphite boxes: one solid fill, one radius. No border, no
+    gloss, no blur, no hover lift — a card sits a single step above
+    the black page and stays put.                                  */
 .card {
   position: relative;
   border-radius: var(--radius-lg);
   padding: 1.4rem 1.5rem 1.5rem;
   display: grid;
   gap: 0.75rem;
+  background: var(--surface);
   color: var(--paper);
-  transition: transform 0.3s var(--ease), background 0.3s var(--ease);
-  isolation: isolate;
 }
-.card:hover { transform: translateY(-2px); }
 .card a, .card a:hover { color: inherit; }
+/* A card that is itself a link answers the pointer with a fill. */
+a.card { transition: background 0.2s var(--ease); }
+a.card:hover { background: var(--surface-raised); }
 
 /* ---------- News feed ------------------------------------ */
 .news-grid {
@@ -1553,7 +1475,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   grid-column: 1 / -1;
 }
 .news-grid--featured-first .news-card:first-child .news-card__title {
-  font-size: clamp(1.6rem, 1.0rem + 1.8vw, 2.4rem);
+  font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.1rem);
 }
 
 .news-card {
@@ -1573,14 +1495,17 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   text-transform: uppercase;
 }
 .news-card__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "opsz" 110, "SOFT" 50;
-  font-size: clamp(1.25rem, 0.9rem + 1.2vw, 1.7rem);
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 1.0rem + 0.7vw, 1.45rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+}
+.news-card__title:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.16em;
 }
 .news-card__lede {
   color: var(--paper-mute);
@@ -1628,13 +1553,11 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 }
 
 .article__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "opsz" 144, "SOFT" 30;
-  font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   color: var(--paper);
   margin-bottom: 1.5rem;
   text-wrap: balance;
@@ -1654,17 +1577,18 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 .article__body h2,
 .article__body h3 {
   color: var(--paper);
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.2;
   margin-top: 1.6em;
   margin-bottom: 0.4em;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
-.article__body h2 { font-size: 1.7rem; }
-.article__body h3 { font-size: 1.35rem; }
+.article__body h2 { font-size: 1.5rem; }
+.article__body h3 { font-size: 1.2rem; }
 .article__body p { margin-bottom: 1em; text-wrap: pretty; }
 .article__body a {
-  color: var(--terracotta);
+  color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -1672,7 +1596,9 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 .article__body ul, .article__body ol { margin: 1em 0 1em 1.5em; }
 .article__body li { margin-bottom: 0.4em; }
 .article__body strong { color: var(--paper); font-weight: 500; }
-.article__body em { font-style: italic; }
+/* Emphasis the author chose in the editor — the only italic on the site. */
+.article__body em,
+.ql-editor em { font-style: italic; }
 .article__body img { border-radius: var(--radius); margin-block: 1.5em; }
 
 .article__byline {
@@ -1701,13 +1627,13 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 }
 
 .event-row__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.3rem;
-  line-height: 1.15;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.2;
   color: var(--paper);
   margin-bottom: 0.3rem;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 .event-row__when {
   font-family: var(--mono);
@@ -1741,13 +1667,11 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   align-content: start;
 }
 .dir-card__unit {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "opsz" 110;
-  font-size: 2.1rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2rem;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--paper);
 }
 .dir-card__name {
@@ -1766,7 +1690,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   letter-spacing: -0.01em;
   margin-top: 0.2rem;
 }
-.dir-card__phone svg { color: var(--terracotta); }
+.dir-card__phone svg { color: var(--paper-dim); }
 .dir-card__phone:hover { color: var(--paper); }
 .dir-card__you {
   margin-top: 0.6rem;
@@ -1775,7 +1699,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   font-size: 0.66rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--terracotta);
+  color: var(--accent);
 }
 
 /* ---------- Providers grid ------------------------------- */
@@ -1795,15 +1719,15 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--terracotta);
+  color: var(--paper-dim);
 }
 .provider-card__name {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.4rem;
-  line-height: 1.1;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.16;
   color: var(--paper);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 .provider-card__phone {
   display: inline-flex;
@@ -1814,7 +1738,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   font-size: 1.0rem;
   margin-top: 0.2rem;
 }
-.provider-card__phone svg { color: var(--terracotta); }
+.provider-card__phone svg { color: var(--paper-dim); }
 .provider-card__phone:hover { color: var(--paper); }
 .provider-card__notes {
   margin-top: 0.5rem;
@@ -1887,9 +1811,9 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   cursor: not-allowed;
 }
 .account-row input:focus {
-  border-color: var(--terracotta);
+  border-color: var(--accent);
   background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 4px rgba(217, 106, 63, 0.18);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.10);
 }
 /* Native file/number inputs don't shrink below their intrinsic width as grid
    items, which overflows the modal on narrow phones — let them fit. */
@@ -1913,9 +1837,9 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 }
 .account-row textarea::placeholder { color: var(--paper-low); }
 .account-row textarea:focus {
-  border-color: var(--terracotta);
+  border-color: var(--accent);
   background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 4px rgba(217, 106, 63, 0.18);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.10);
 }
 
 /* Toggle (checkbox styled as switch) */
@@ -1956,7 +1880,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   transition: transform 0.22s var(--ease);
 }
 .toggle input { display: none; }
-.toggle input:checked ~ .toggle__switch { background: var(--terracotta); }
+.toggle input:checked ~ .toggle__switch { background: var(--accent); }
 .toggle input:checked ~ .toggle__switch::after { transform: translateX(18px); }
 
 /* Audience picker — sits under the "email residents" toggle in the news
@@ -1989,10 +1913,10 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
 }
 .audience__opt:hover { background: rgba(255, 255, 255, 0.04); }
-.audience__opt input { accent-color: var(--terracotta); margin: 0; flex-shrink: 0; }
+.audience__opt input { accent-color: var(--accent); margin: 0; flex-shrink: 0; }
 .audience__opt:has(input:checked) {
-  background: rgba(217, 106, 63, 0.12);
-  border-color: rgba(217, 106, 63, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--accent);
 }
 .audience__opt-name { color: var(--paper); font-size: 0.9rem; }
 .audience__opt-count {
@@ -2068,13 +1992,13 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   content: "";
   width: 5px; height: 5px;
   border-radius: 50%;
-  background: var(--terracotta);
+  background: var(--accent);
 }
-.bulletin-card__cat--for-sale::before { background: var(--terracotta); }
-.bulletin-card__cat--wanted::before   { background: var(--amber); }
-.bulletin-card__cat--free::before     { background: var(--sage); }
-.bulletin-card__cat--lost::before     { background: #c97b3a; }
-.bulletin-card__cat--rec::before      { background: var(--sage); }
+.bulletin-card__cat--for-sale::before { background: var(--accent); }
+.bulletin-card__cat--wanted::before   { background: #bf5af2; }
+.bulletin-card__cat--free::before     { background: var(--success); }
+.bulletin-card__cat--lost::before     { background: var(--danger); }
+.bulletin-card__cat--rec::before      { background: #64d2ff; }
 .bulletin-card__cat--info::before     { background: var(--paper-dim); }
 .bulletin-card__cat--other::before    { background: var(--paper-low); }
 
@@ -2089,16 +2013,14 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   border-radius: 6px;
   transition: color 0.15s var(--ease), background 0.15s var(--ease);
 }
-.bulletin-card__delete:hover { color: var(--terracotta); background: rgba(217, 106, 63, 0.08); }
+.bulletin-card__delete:hover { color: var(--danger); background: rgba(255, 69, 58, 0.12); }
 
 .bulletin-card__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "opsz" 110;
-  font-size: 1.35rem;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: var(--paper);
   text-wrap: balance;
 }
@@ -2129,9 +2051,10 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   left: 50%;
   transform: translate(-50%, -50%);
   margin: 0;
-  border: 0;
+  border: 1px solid var(--hairline);
   padding: 0;
-  background: transparent;
+  background: var(--surface);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
   max-width: 540px;
   width: calc(100% - 2rem);
   max-height: calc(100svh - 2rem);
@@ -2153,12 +2076,11 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   overflow-y: auto;
 }
 .modal__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.7rem;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   margin-bottom: 0.2rem;
 }
 .modal__sub {
@@ -2199,9 +2121,9 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   transition: border-color 0.18s var(--ease), background 0.2s var(--ease), box-shadow 0.18s var(--ease);
 }
 .modal textarea:focus {
-  border-color: var(--terracotta);
+  border-color: var(--accent);
   background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 4px rgba(217, 106, 63, 0.18);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.10);
 }
 
 .modal select {
@@ -2234,7 +2156,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   flex-wrap: wrap;
 }
 .modal-error {
-  color: #f0a899;
+  color: #ff6961;
   font-size: 0.9rem;
   flex: 1;
   text-align: left;
@@ -2251,17 +2173,14 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   display: grid;
   gap: 0.45rem;
   align-content: start;
-  border-radius: var(--radius-lg);
-  transition: transform 0.3s var(--ease), background 0.3s var(--ease);
 }
-.admin-tile:hover { transform: translateY(-2px); }
 .admin-tile__num {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 2.5rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.4rem;
   line-height: 1;
   color: var(--paper);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   margin-bottom: 0.15rem;
 }
 .admin-tile__label {
@@ -2290,10 +2209,10 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 }
 .admin-row__main { display: grid; gap: 0.2rem; min-width: 0; }
 .admin-row__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.15rem;
-  line-height: 1.15;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.25;
   color: var(--paper);
   letter-spacing: -0.015em;
   white-space: nowrap;
@@ -2331,11 +2250,11 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .btn-mini:hover { color: var(--paper); background: rgba(255, 255, 255, 0.08); }
-.btn-mini--danger { color: #f0a899; }
+.btn-mini--danger { color: #ff6961; }
 .btn-mini--danger:hover {
-  color: #ff7d65;
-  background: rgba(217, 106, 63, 0.10);
-  border-color: rgba(217, 106, 63, 0.30);
+  color: var(--danger);
+  background: rgba(255, 69, 58, 0.12);
+  border-color: rgba(255, 69, 58, 0.35);
 }
 
 .admin-status-pill {
@@ -2347,11 +2266,11 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.admin-status-pill--published { background: rgba(111, 126, 90, 0.20); color: #a8b78d; }
+.admin-status-pill--published { background: rgba(48, 209, 88, 0.16);   color: var(--success); }
 .admin-status-pill--draft     { background: rgba(255, 255, 255, 0.08); color: var(--paper-mute); }
-.admin-status-pill--admin     { background: rgba(217, 106, 63, 0.18); color: #f1ae93; }
-.admin-status-pill--pending   { background: rgba(201, 143, 44, 0.18); color: #f0c885; }
-.admin-status-pill--removed   { background: rgba(120, 120, 120, 0.20); color: #b8b0a3; }
+.admin-status-pill--admin     { background: rgba(255, 255, 255, 0.10); color: var(--accent); }
+.admin-status-pill--pending   { background: rgba(255, 255, 255, 0.10); color: var(--warning); }
+.admin-status-pill--removed   { background: rgba(120, 120, 128, 0.24); color: #98989d; }
 
 /* ---------- Admin: news editor (Quill chrome) ------------ */
 .editor-shell {
@@ -2365,17 +2284,15 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   background: transparent;
   border: 0;
   padding: 0.4rem 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "opsz" 144;
-  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
   color: var(--paper);
   outline: none;
 }
-.editor-input-title::placeholder { color: var(--paper-low); font-style: italic; }
+.editor-input-title::placeholder { color: var(--paper-low); }
 
 .editor-cover {
   display: grid;
@@ -2413,17 +2330,18 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
 .ql-editor { padding: 1.2rem 1.4rem !important; line-height: 1.55; }
 .ql-editor.ql-blank::before {
   color: var(--paper-low) !important;
-  font-style: italic;
-  font-family: var(--serif);
+  /* Quill's own stylesheet italicizes the placeholder. */
+  font-style: normal !important;
+  font-family: var(--sans);
 }
 .ql-snow .ql-stroke { stroke: var(--paper-mute) !important; }
 .ql-snow .ql-fill   { fill:   var(--paper-mute) !important; }
 .ql-snow .ql-picker-label, .ql-snow .ql-picker-options { color: var(--paper-mute) !important; }
-.ql-snow .ql-picker-options { background: var(--ink-soft) !important; border-color: rgba(255,255,255,0.10) !important; }
+.ql-snow .ql-picker-options { background: var(--surface-raised) !important; border-color: rgba(255,255,255,0.10) !important; }
 .ql-snow .ql-active .ql-stroke { stroke: var(--paper) !important; }
 .ql-snow .ql-active .ql-fill   { fill:   var(--paper) !important; }
 .ql-snow .ql-active .ql-picker-label { color: var(--paper) !important; }
-.ql-snow a { color: var(--terracotta) !important; }
+.ql-snow a { color: var(--accent) !important; }
 
 .editor-actions {
   display: flex;
@@ -2443,12 +2361,12 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   border: 1px dashed rgba(255, 255, 255, 0.10);
 }
 .empty__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.6rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.3rem;
   color: var(--paper);
   margin-bottom: 0.4rem;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 .empty__sub {
   color: var(--paper-mute);
@@ -2471,9 +2389,9 @@ input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255,
   vertical-align: middle;
   line-height: 1.6;
 }
-.dir-tag--board      { background: rgba(230, 145, 90, 0.15); color: var(--terracotta, #c25d2a); }
+.dir-tag--board      { background: rgba(255, 255, 255, 0.16); color: var(--paper); }
 .dir-tag--tenant     { background: rgba(180, 180, 180, 0.18); color: #8a8a8a; }
-.dir-tag--admin      { background: rgba(90, 130, 230, 0.15); color: #4a6dd8; }
+.dir-tag--admin      { background: rgba(255, 255, 255, 0.10); color: var(--accent); }
 .dir-tag--registered { background: rgba(120, 120, 120, 0.1); color: #999; font-weight: 400; }
 
 /* Multiple-people-per-unit card layout */

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c0a09" />
+  <meta name="theme-color" content="#000000" />
   <title>Roster · Admin · Sunset Penthouse</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,30..100;1,9..144,300..700,30..100&family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" />
-  <link rel="stylesheet" href="/assets/styles.css?v=20" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" />
+  <link rel="stylesheet" href="/assets/styles.css?v=21" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body class="page">
@@ -38,7 +38,7 @@
   <script src="/assets/env.js"></script>
   <script src="/assets/supabase-client.js"></script>
   <script src="/assets/admin-guard.js"></script>
-  <script src="/assets/page-shell.js?v=11"></script>
+  <script src="/assets/page-shell.js?v=12"></script>
   <script src="/assets/dom.js"></script>
   <script>
     (async () => {
@@ -61,7 +61,7 @@
         }
 
         const rows = (data || []).map((r) => {
-          return el('article', { class: 'card liquid-glass admin-row' },
+          return el('article', { class: 'card admin-row' },
             el('div', { class: 'admin-row__main' },
               el('div', { class: 'admin-row__title', text: `Unit ${r.unit_number} · ${r.display_name}` }),
               el('div', { class: 'admin-row__meta' },
